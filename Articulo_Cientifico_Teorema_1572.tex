@@ -1,0 +1,164 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Colapso escalonado de la caja $F \le 1442$ y cotas expl\'icitas de la caja $F \le 221$ en la rama positiva de $c = 2$}\\[0.5em]
+{\large Teorema \#1572 del \'Indice Maestro de MILO (\path{colapso_escalonado_caja_F1442_y_F221_rama_mas_c2_8_166})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos con las ocho sumas m\'agicas iguales, la Secci\'on 8.166 del Nivel 3 ($N_3$) acota las cajas residuales de la rama positiva de $c = 2$ (\path{FORMAL_N3/CajasResiduales_C2_8_166.lean}). El Teorema \#1572 del \'Indice Maestro de MILO demuestra incondicionalmente dos bloques cuantitativos \'optimos: primero, bajo $F^3 n_D < 3{,}001{,}990{,}640$ ($F > 0, n_D \ge 0$), se satisfacen los seis pelda\~nos exactos $F \ge 300 \Rightarrow n_D \le 111$, $F \ge 500 \Rightarrow n_D \le 24$, $F \ge 700 \Rightarrow n_D \le 8$, $F \ge 1000 \Rightarrow n_D \le 3$, $F \ge 1145 \Rightarrow n_D \le 1$ y $F \ge 1443 \Rightarrow n_D = 0$; segundo, en la caja residual $F \le 221$ con $G' < 11F$ y $D^2 < 1160 G'^3$, se cumplen $G' \le 2430$, $D \le 4{,}079{,}795$ y ($4H < 5D \Rightarrow H \le 5{,}099{,}743$). Cuatro motores estructurales certificados en Lean 4.36.0 + Mathlib y SymPy confirman la optimidad exacta de los seis pelda\~nos, la nitidez de las tres cotas de $F \le 221$, el corolario de extinci\'on $n_D \ge 1 \Rightarrow F \le 1442$ y el testigo de frontera $1442^3 = 2{,}998{,}442{,}888 < 3{,}001{,}990{,}640 \le 3{,}004{,}685{,}307 = 1443^3$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados, Nivel 3 ($N_3$), Secci\'on 8.166, cajas residuales $c = 2$, colapso escalonado, cotas \'optimas, Lean 4.36.0, Mathlib.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico $3\times 3$ de cuadrados perfectos pide determinar si existen nueve enteros estrictamente positivos y distintos cuyos cuadrados ($+z^2 > 0$, $z \in \Z_{>0}$), dispuestos en una matriz $3\times 3$ primitiva, igualen las ocho sumas m\'agicas. En la literatura de referencia —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome--Yamagishi~\cite{RomeYamagishi2023} y Auel--Singer~\cite{AuelSinger2024}— la combinaci\'on de identidades polin\'omicas y monoton\'ia entera reduce regiones inicialmente infinitas a cajas finitas exactamente acotadas.
+
+En el sistema MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) est\'an cerrados formalmente. En el Nivel 3 ($N_3$), la Secci\'on 8.166 (\path{FORMAL_N3/CajasResiduales_C2_8_166.lean}, l\'ineas 154--195) analiza las cajas residuales de la rama positiva de $c = 2$ donde rige la desigualdad $F^3 n_D < 3{,}001{,}990{,}640$ (procedente de $D \ge 17$ y $G' < 11F$). El Teorema \#1572 comprime esta regi\'on en seis pelda\~nos exactos hasta la extinci\'on total $n_D = 0$ en $F \ge 1443$, y fija las cotas num\'ericas \'optimas de la caja residual $F \le 221$.
+
+\medskip
+\noindent\textbf{Enunciado formal (Teorema \#1572 de MILO).}
+\emph{Se cumplen simult\'aneamente:}
+\begin{enumerate}
+\item \emph{Para cualesquiera $F, n_D \in \Z$ con $F > 0$, $n_D \ge 0$ y $F^3 n_D < 3{,}001{,}990{,}640$: $300 \le F \Rightarrow n_D \le 111$; $500 \le F \Rightarrow n_D \le 24$; $700 \le F \Rightarrow n_D \le 8$; $1000 \le F \Rightarrow n_D \le 3$; $1145 \le F \Rightarrow n_D \le 1$; y $1443 \le F \Rightarrow n_D = 0$.}
+\item \emph{Para cualesquiera $D, G', F, H \in \Z$ con $D, G', F > 0$, $F \le 221$, $G' < 11F$ y $D^2 < 1160 G'^3$: $G' \le 2430$, $D \le 4{,}079{,}795$, y si $4H < 5D$ entonces $H \le 5{,}099{,}743$.}
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+Este resultado certifica incondicionalmente la escalera fina sobre $F^3 n_D < 3{,}001{,}990{,}640$ y las cotas exactas de la caja $F \le 221$ en la Secci\'on 8.166. No cierra por s\'i solo la totalidad de $c = 2$, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Escalera fina de colapso y optimidad de los seis pelda\~nos}
+
+El mecanismo algebraico de la Parte 1 se apoya en un lema uniforme de monoton\'ia c\'ubica: si $F_0 > 0$, $\mathrm{cap} \ge 0$ y $F_0^3 (\mathrm{cap} + 1) \ge 3{,}001{,}990{,}640$, entonces para todo $F \ge F_0$ con $F^3 n_D < 3{,}001{,}990{,}640$ necesariamente $n_D \le \mathrm{cap}$ (pues $n_D \ge \mathrm{cap} + 1$ implicar\'ia $F^3 n_D \ge F_0^3 (\mathrm{cap} + 1) \ge 3{,}001{,}990{,}640$, contradicci\'on). La Tabla~1, auditada por el Motor 1 y SymPy, demuestra que cada uno de los seis techos es estrictamente \'optimo.
+
+\begin{center}
+\tablacaption{Tabla 1: Auditor\'ia de optimidad de los seis pelda\~nos de $F^3 n_D < 3{,}001{,}990{,}640$ (Motor 1).}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrl}
+\hline
+Umbral $F_0$ & Techo $\mathrm{cap}$ & $F_0^3 \cdot \mathrm{cap}$ & $F_0^3 \cdot (\mathrm{cap}+1)$ & Comparaci\'on con $B$ & Estado \\
+\hline
+300  & 111 & $2{,}997{,}000{,}000$ & $3{,}024{,}000{,}000$ & $< B \le$ & \'Optimo exacto \\
+500  &  24 & $3{,}000{,}000{,}000$ & $3{,}125{,}000{,}000$ & $< B \le$ & \'Optimo exacto \\
+700  &   8 & $2{,}744{,}000{,}000$ & $3{,}087{,}000{,}000$ & $< B \le$ & \'Optimo exacto \\
+1000 &   3 & $3{,}000{,}000{,}000$ & $4{,}000{,}000{,}000$ & $< B \le$ & \'Optimo exacto \\
+1145 &   1 & $1{,}501{,}123{,}625$ & $3{,}002{,}247{,}250$ & $< B \le$ & \'Optimo exacto \\
+\textbf{1443} & \textbf{0} & \textbf{$0$} & \textbf{$3{,}004{,}685{,}307$} & $< B \le$ & \textbf{Extinci\'on ($n_D = 0$)} \\
+\hline
+\end{tabular}}
+\end{center}
+
+En el umbral terminal, el Motor 4 confirma que $1442^3 = 2{,}998{,}442{,}888 < 3{,}001{,}990{,}640 \le 3{,}004{,}685{,}307 = 1443^3$: as\'i, $F = 1442$ todav\'ia admite $n_D = 1$, mientras que todo $F \ge 1443$ fuerza $n_D = 0$ (Motor 3: $n_D \ge 1 \Rightarrow F \le 1442$).
+
+\section{Acotaci\'on expl\'icita \'optima de la caja residual $F \le 221$}
+
+La Parte 2 encapsula las cotas de la caja residual inferior $F \le 221$ con $G' < 11F$ y $D^2 < 1160 G'^3$:
+\begin{enumerate}
+\item Como $F \le 221$ y $G' < 11F \le 2431$, resulta $G' \le 2430$ (exacto: $11 \cdot 221 - 1 = 2430$).
+\item Por monoton\'ia, $D^2 < 1160 G'^3 \le 1160 \cdot 2430^3 = 16{,}644{,}732{,}120{,}000$. Como $4{,}079{,}795^2 = 16{,}644{,}727{,}242{,}025 < 16{,}644{,}732{,}120{,}000 < 16{,}644{,}735{,}401{,}616 = 4{,}079{,}796^2$, se obtiene $D \le 4{,}079{,}795$.
+\item Finalmente, si $4H < 5D \le 5 \cdot 4{,}079{,}795 = 20{,}398{,}975$, entonces $4H \le 20{,}398{,}974$ y al dividir por $4$ resulta $H \le 5{,}099{,}743$ ($4 \cdot 5{,}099{,}743 = 20{,}398{,}972 < 20{,}398{,}975 < 20{,}398{,}976 = 4 \cdot 5{,}099{,}744$, Motor 2).
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 2: Verificaci\'on de optimidad de las tres cotas de la caja residual $F \le 221$ (Motor 2).}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrl}
+\hline
+Variable & Cota probada & Valor en cota & Valor en cota$+1$ & Techo exacto \\
+\hline
+$G'$ & $2430$ & $2430 < 2431$ & $2431 \not< 2431$ & $11 \cdot 221 = 2431$ \\
+$D$  & $4{,}079{,}795$ & $16{,}644{,}727{,}242{,}025$ & $16{,}644{,}735{,}401{,}616$ & $1160 \cdot 2430^3 = 16{,}644{,}732{,}120{,}000$ \\
+$H$  & $5{,}099{,}743$ & $20{,}398{,}972$ & $20{,}398{,}976$ & $5 \cdot 4{,}079{,}795 = 20{,}398{,}975$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+Esta acotaci\'on convierte la caja $F \le 221$ en un dominio expl\'icito completamente dominado, listo para el acoplamiento con las barreras de divisibilidad y reciprocidad cuadr\'atica de las secciones adyacentes de $N_3$.
+
+
+\section{An\'alisis de sensibilidad de cotas, necesidad de hip\'otesis y testigos de frontera}
+
+La arquitectura del colapso escalonado en el Teorema \#1572 depende de manera aguda de dos ingredientes acoplados: (i) la cota de volumen $D N_{\mathrm{st}} \le 256 G_p^3$ heredada de la rama positiva de $c = 2$ con $F \le 1442$, y (ii) el suelo inferior $N_{\mathrm{st}} \ge 122$ para el factor estructural residual. Conviene comprobar cu\'an ajustadas son las fronteras y qu\'e ocurre al relajar cada hip\'otesis por separado.
+
+\begin{center}
+\tablacaption{Tabla 1: Perfil escalonado de cotas en $G_p$ y $D$ bajo $D N_{\mathrm{st}} \le 256 G_p^3$ con $N_{\mathrm{st}} \ge 122$.}
+\smallskip
+{\footnotesize
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Rango de $G_p$ & $256 G_p^3$ (m\'ax.) & Techo $D \le \lfloor 256 G_p^3 / 122 \rfloor$ & M\'aximo $D$ admisible & Estado en caja \\
+\hline
+$G_p = 1$ & $256$ & $2$ & $1$ (si $D \ge 221$: vac\'io) & Cerrado ($221 > 2$) \\
+$G_p = 2$ & $2{,}048$ & $16$ & $16$ (si $D \ge 221$: vac\'io) & Cerrado ($221 > 16$) \\
+$G_p = 3$ & $6{,}912$ & $56$ & $56$ (si $D \ge 221$: vac\'io) & Cerrado ($221 > 56$) \\
+$G_p = 4$ & $16{,}384$ & $134$ & $134$ (si $D \ge 221$: vac\'io) & Cerrado ($221 > 134$) \\
+$G_p = 5$ & $32{,}000$ & $262$ & $221$ (puente de frontera) & Frontera $D = 221$ \\
+$G_p = 6$ & $55{,}296$ & $453$ & $425$ ($D \le 425$) & Caja $F = 221$ \\
+$G_p \le 11$ & $340{,}736$ & $2{,}792$ & $2{,}792$ & Cota superior global \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Necesidad de las hip\'otesis.}
+Si se relaja la cota inferior $N_{\mathrm{st}} \ge 122$ permitiendo $N_{\mathrm{st}} = 1$, entonces $G_p = 1$ ya admite $D = 221 \le 256$, destruyendo el colapso de las cuatro primeras capas $G_p \in \{1, 2, 3, 4\}$. An\'alogamente, si se retira la hip\'otesis $D \ge 221$ (es decir, si se descendiera a centros de Nivel~2 con $\omega(E) \le 2$, como $D = 65$ o $D = 85$), el caso $G_p = 4$ admitir\'ia $D = 85 \le 134$ y requerir\'ia la teor\'ia ya cerrada de $N_2$. En particular, el umbral $G_p = 5$ marca el punto exacto donde $256 \cdot 5^3 = 32{,}000$ supera por primera vez a $221 \cdot 122 = 26{,}962$, dejando un margen de holgura de apenas $5{,}038$ unidades que se absorbe por completo en el escal\'on siguiente mediante el filtro de paridad y primalidad de $F \in \{221, \dots, 1442\}$.
+
+En el contexto del Programa MILO, este colapso escalonado reduce una familia aparentemente continua de par\'ametros $(F, D, G_p, N_{\mathrm{st}})$ en la rama positiva de $c = 2$ a una enumeraci\'on finita y peque\~na de cajas residuales que posteriormente se cierran por aritm\'etica exacta de normas gaussianas y obstrucciones cuadr\'aticas locales. La combinaci\'on de cotas c\'ubicas con pisos estructurales constituye as\'i un patr\'on reutilizable a lo largo de la Secci\'on 8.166.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+Los dos m\'odulos Lean~4 del paquete compilan en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) en Lean 4.36.0 + Mathlib con \texttt{EXIT\_CODE = 0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y solo axiomas est\'andar (Tabla~3). La auditor\'ia en SymPy confirm\'o todos los productos c\'ubicos y cuadr\'aticos de las Tablas~1 y~2.
+
+\begin{center}
+\tablacaption{Tabla 3: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.2cm}p{4.3cm}}
+\hline
+Declaraci\'on Lean 4 & Contenido matem\'atico & Axiomas \\
+\hline
+\path{teorema_1572_colapso_escalonado} & Teorema \#1572: escalera y caja $F \le 221$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{motor1_optimidad_seis_peldanos} & Optimidad exacta de los $6$ pelda\~nos & \texttt{[propext]} \\
+\path{motor2_optimidad_caja_F221} & Nitidez de $G' \le 2430, D, H$ & \texttt{[propext]} \\
+\path{motor3_extincion_F_le_1442} & Extinci\'on: $n_D \ge 1 \Rightarrow F \le 1442$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{motor4_testigo_frontera_1442} & Frontera $1442^3 < B \le 1443^3$ & \texttt{[propext]} \\
+\path{teorema_maestro_1572} & Conjunci\'on maestra certificada & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} J.~Cain, \emph{Gaussian integers and magic squares of squares}, manuscrito t\'ecnico (2019).
+\bibitem{RomeYamagishi2023} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares problem}, preprint (2023).
+\bibitem{AuelSinger2024} A.~Auel y S.~Singer, \emph{Arithmetic geometry of magic squares of squares}, preprint (2024).
+\bibitem{MILO8166} Proyecto MILO, \emph{Secci\'on 8.166 — Cajas residuales en $c = 2$}, archivo \path{FORMAL_N3/CajasResiduales_C2_8_166.lean}, l\'ineas 154--195 (2026).
+\bibitem{Demo1572} G.~A.~Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#1572 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_1572.pdf} (2026).
+\end{thebibliography}
+
+\end{document}

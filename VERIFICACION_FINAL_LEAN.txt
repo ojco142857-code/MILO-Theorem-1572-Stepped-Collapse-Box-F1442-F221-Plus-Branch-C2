@@ -1,0 +1,20 @@
+VERIFICACION FORMAL LEAN 4.36.0 + MATHLIB — 189_Teorema_1572_Colapso_Escalonado_Caja_F1442_Y_F221_Rama_Mas_C2_8_166
+Fecha local: 2026-12-30 (Honda, Tolima, Colombia)
+LEAN_NUM_THREADS=1 | lean -j 1
+Teorema1572ColapsoEscalonadoCajaF1442YF.lean EXIT_CODE=0
+Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.lean EXIT_CODE=0
+sorry: 0 | sorryAx: 0 | native_decide: 0
+
+=== Salida de #print axioms (Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.lean) ===
+'Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.teorema_1572_colapso_escalonado' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.motor1_optimidad_seis_peldanos' depends on axioms: [propext]
+'Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.motor2_optimidad_caja_F221' depends on axioms: [propext]
+'Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.motor3_extincion_F_le_1442' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.motor4_testigo_frontera_1442' depends on axioms: [propext]
+'Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.teorema_maestro_1572' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

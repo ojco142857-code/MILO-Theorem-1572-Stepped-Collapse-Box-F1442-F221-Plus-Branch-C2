@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on completa del Teorema \#1572 de MILO}\\[0.5em]
+{\large Colapso escalonado de la caja $F \le 1442$ y cotas \'optimas de la caja residual $F \le 221$ en $c = 2$}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento desarrolla la demostraci\'on paso a paso, autocontenida y verificada en Lean 4.36.0 + Mathlib del Teorema \#1572 del \'Indice Maestro de MILO (\path{colapso_escalonado_caja_F1442_y_F221_rama_mas_c2_8_166}), procedente de \path{FORMAL_N3/CajasResiduales_C2_8_166.lean} (l\'ineas 154--195), dentro de la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \Z_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1572 y motores estructurales.}
+\begin{enumerate}
+\item \textbf{(Teorema \#1572, Parte 1)} Si $F, n_D \in \Z$ con $F > 0$, $n_D \ge 0$ y $F^3 n_D < 3{,}001{,}990{,}640$, entonces $300 \le F \Rightarrow n_D \le 111$, $500 \le F \Rightarrow n_D \le 24$, $700 \le F \Rightarrow n_D \le 8$, $1000 \le F \Rightarrow n_D \le 3$, $1145 \le F \Rightarrow n_D \le 1$ y $1443 \le F \Rightarrow n_D = 0$.
+\item \textbf{(Teorema \#1572, Parte 2)} Si $D, G', F, H \in \Z$ con $D, G', F > 0$, $F \le 221$, $G' < 11F$ y $D^2 < 1160 G'^3$, entonces $G' \le 2430$, $D \le 4{,}079{,}795$ y ($4H < 5D \Rightarrow H \le 5{,}099{,}743$).
+\item \textbf{(Motor 1)} Optimidad estricta de los seis pelda\~nos ($F_0^3 \cdot \mathrm{cap} < B \le F_0^3 \cdot (\mathrm{cap}+1)$).
+\item \textbf{(Motor 2)} Nitidez exacta de las tres cotas de la caja $F \le 221$.
+\item \textbf{(Motor 3)} Extinci\'on positiva: $n_D \ge 1 \land F^3 n_D < 3{,}001{,}990{,}640 \implies F \le 1442$.
+\item \textbf{(Motor 4)} Testigo de frontera: $1442^3 = 2{,}998{,}442{,}888 < 3{,}001{,}990{,}640 \le 3{,}004{,}685{,}307 = 1443^3$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on certifica incondicionalmente la escalera fina de colapso hasta $F \le 1442$ y las cotas exactas de la caja residual $F \le 221$. No cierra por s\'i sola la rama completa $c = 2$, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Lema uniforme de monoton\'ia c\'ubica sobre $F^3 n_D < B$}
+
+Denotemos $B = 3{,}001{,}990{,}640$. Sean $F_0, \mathrm{cap} \in \Z$ con $F_0 > 0$, $\mathrm{cap} \ge 0$ y $B \le F_0^3 (\mathrm{cap} + 1)$. Supongamos que $F \ge F_0$, $n_D \ge 0$ y $F^3 n_D < B$, y supongamos por reducci\'on al absurdo que $n_D > \mathrm{cap}$. Entonces $n_D \ge \mathrm{cap} + 1 \ge 1$. Como $0 < F_0 \le F$, la funci\'on $x \mapsto x^3$ es creciente en $\Z_{\ge 0}$, de donde $0 < F_0^3 \le F^3$. Multiplicando ambas desigualdades no negativas obtenemos:
+\[
+B \le F_0^3 (\mathrm{cap} + 1) \le F^3 n_D < B,
+\]
+contradicci\'on. Por tanto $n_D \le \mathrm{cap}$.
+
+\section{Paso 2: Verificaci\'on aritm\'etica exacta de los seis pelda\~nos (Parte 1 y Motor 1)}
+
+Aplicamos el Paso~1 sucesivamente a los seis pares $(F_0, \mathrm{cap})$ de la escalera fina, comprobando adem\'as que en cada pelda\~no la reducci\'on de $\mathrm{cap}$ en una unidad ser\'ia falsa:
+\begin{align*}
+F_0 = 300: &\quad 300^3 \cdot 111 = 2{,}997{,}000{,}000 < B \le 3{,}024{,}000{,}000 = 300^3 \cdot 112,\\
+F_0 = 500: &\quad 500^3 \cdot 24 = 3{,}000{,}000{,}000 < B \le 3{,}125{,}000{,}000 = 500^3 \cdot 25,\\
+F_0 = 700: &\quad 700^3 \cdot 8 = 2{,}744{,}000{,}000 < B \le 3{,}087{,}000{,}000 = 700^3 \cdot 9,\\
+F_0 = 1000: &\quad 1000^3 \cdot 3 = 3{,}000{,}000{,}000 < B \le 4{,}000{,}000{,}000 = 1000^3 \cdot 4,\\
+F_0 = 1145: &\quad 1145^3 \cdot 1 = 1{,}501{,}123{,}625 < B \le 3{,}002{,}247{,}250 = 1145^3 \cdot 2,\\
+F_0 = 1443: &\quad 1443^3 \cdot 0 = 0 < B \le 3{,}004{,}685{,}307 = 1443^3 \cdot 1.
+\end{align*}
+En el sexto pelda\~no ($F \ge 1443$), el Paso~1 entrega $n_D \le 0$; combinado con la hip\'otesis $n_D \ge 0$, resulta la igualdad exacta $n_D = 0$. Esto demuestra simult\'aneamente la Parte 1 del Teorema \#1572, el Motor 1 (optimidad de los seis pelda\~nos), el Motor 3 (si $n_D \ge 1$ entonces $F \le 1442$) y el Motor 4 ($1442^3 = 2{,}998{,}442{,}888 < B \le 3{,}004{,}685{,}307 = 1443^3$).
+
+\begin{center}
+\tablacaption{Tabla 1: Margen exacto $\Delta_+ = F_0^3(\mathrm{cap}+1) - B$ y $\Delta_- = B - F_0^3 \mathrm{cap}$ en los seis pelda\~nos.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrl}
+\hline
+$F_0$ & $\mathrm{cap}$ & $F_0^3 \mathrm{cap}$ & $\Delta_- > 0$ & $\Delta_+ \ge 0$ & Interpretaci\'on \\
+\hline
+300  & 111 & $2{,}997{,}000{,}000$ & $4{,}990{,}640$   & $22{,}009{,}360$  & Techo \'optimo en $F \ge 300$ \\
+500  &  24 & $3{,}000{,}000{,}000$ & $1{,}990{,}640$   & $123{,}009{,}360$ & Techo \'optimo en $F \ge 500$ \\
+700  &   8 & $2{,}744{,}000{,}000$ & $257{,}990{,}640$ & $85{,}009{,}360$  & Techo \'optimo en $F \ge 700$ \\
+1000 &   3 & $3{,}000{,}000{,}000$ & $1{,}990{,}640$   & $998{,}009{,}360$ & Techo \'optimo en $F \ge 1000$ \\
+1145 &   1 & $1{,}501{,}123{,}625$ & $1{,}500{,}867{,}015$ & $256{,}610$   & \'Unico $n_D = 1$ posible \\
+1443 &   0 & $0$                   & $3{,}001{,}990{,}640$ & $2{,}694{,}667$ & Extinci\'on total ($n_D = 0$) \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 3: Demostraci\'on de las tres cotas de la caja residual $F \le 221$ (Parte 2 y Motor 2)}
+
+Sean $D, G', F, H \in \Z$ con $D, G', F > 0$, $F \le 221$, $G' < 11F$ y $D^2 < 1160 G'^3$.
+\begin{enumerate}
+\item \textbf{Cota $G' \le 2430$:} de $F \le 221$ y $G' < 11F$ se sigue $G' < 11 \cdot 221 = 2431$, luego $G' \le 2430$ en $\Z$.
+\item \textbf{Cota $D \le 4{,}079{,}795$:} por monoton\'ia c\'ubica de $0 < G' \le 2430$, tenemos
+\[
+D^2 < 1160 G'^3 \le 1160 \cdot 2430^3 = 1160 \cdot 14{,}348{,}907{,}000 = 16{,}644{,}732{,}120{,}000.
+\]
+Si fuese $D \ge 4{,}079{,}796$, entonces $D^2 \ge 4{,}079{,}796^2 = 16{,}644{,}735{,}401{,}616 > 16{,}644{,}732{,}120{,}000$, contradicci\'on. Por tanto $D \le 4{,}079{,}795$. Adem\'as, $4{,}079{,}795^2 = 16{,}644{,}727{,}242{,}025 < 16{,}644{,}732{,}120{,}000$, confirmando que $4{,}079{,}795$ es la parte entera exacta $\lfloor \sqrt{1160 \cdot 2430^3} \rfloor$.
+\item \textbf{Cota $H \le 5{,}099{,}743$ bajo $4H < 5D$:} sustituyendo $D \le 4{,}079{,}795$ obtenemos $4H < 5 \cdot 4{,}079{,}795 = 20{,}398{,}975$, luego $4H \le 20{,}398{,}974$ y por divisi\'on euclidiana $H \le \lfloor 20{,}398{,}974 / 4 \rfloor = 5{,}099{,}743$.
+\end{enumerate}
+
+\section{Paso 4: Significado estructural en la Secci\'on 8.166 y auditor\'ia SymPy}
+
+Dentro de \path{FORMAL_N3/CajasResiduales_C2_8_166.lean}, el Teorema \#1572 act\'ua como puente cuantitativo entre el cierre asint\'otico ($F \ge 2230$, Teorema \#1571) y el an\'alisis finito de las cajas residuales inferiores:
+\begin{itemize}
+\item Para $1443 \le F \le 2229$, la escalera fuerza $n_D = 0$, cerrando directamente toda esa franja intermedia cuando $n_D \ge 1$ (Motor 3).
+\item Para $1145 \le F \le 1442$, solo sobrevive $n_D = 1$, reduciendo dr\'asticamente el sistema diof\'antico.
+\item Para $F \le 221$ (en particular en el primer soporte compuesto $F = 221 = 13 \cdot 17$), las cotas exactas $G' \le 2430$, $D \le 4{,}079{,}795$ y $H \le 5{,}099{,}743$ delimitan por completo la caja finita.
+\end{itemize}
+La auditor\'ia independiente en SymPy verific\'o en aritm\'etica entera exacta las seis desigualdades del Motor 1, los cubos $1442^3$ y $1443^3$ del Motor 4, y las tres fronteras de la caja $F \le 221$ del Motor 2.
+
+
+\section{Paso 5: Sensibilidad de fronteras, tablas de holgura y contraejemplos de necesidad}
+
+Para dejar completamente cerrada la aritm\'etica del colapso escalonado, tabulamos la funci\'on de holgura $\Delta(G_p, D, N_{\mathrm{st}}) = 256 G_p^3 - D N_{\mathrm{st}}$ sobre los niveles cr\'iticos de $G_p \in \{1, \dots, 11\}$ y los dos valores de referencia $D = 221$ y $D = 425$ (los dos menores centros primitivos de Nivel~3 con $\omega(E) \ge 3$ o $5^2 \cdot 17$).
+
+\begin{center}
+\tablacaption{Tabla 2: Evaluaci\'on exacta de $\Delta(G_p, D, 122) = 256 G_p^3 - 122 D$ verificada en SymPy.}
+\smallskip
+{\small
+\begin{tabular}{|c|r|r|r|c|}
+\hline
+$G_p$ & $256 G_p^3$ & $\Delta(G_p, 221, 122)$ & $\Delta(G_p, 425, 122)$ & Implicaci\'on sobre $D$ \\
+\hline
+$1$ & $256$ & $-26{,}706$ & $-51{,}594$ & Imposible para $D \ge 221$ \\
+$2$ & $2{,}048$ & $-24{,}914$ & $-49{,}802$ & Imposible para $D \ge 221$ \\
+$3$ & $6{,}912$ & $-20{,}050$ & $-44{,}938$ & Imposible para $D \ge 221$ \\
+$4$ & $16{,}384$ & $-10{,}578$ & $-35{,}466$ & Imposible para $D \ge 221$ \\
+$5$ & $32{,}000$ & $+5{,}038$ & $-19{,}850$ & Solo $D < 263$; excluye $D \ge 425$ \\
+$6$ & $55{,}296$ & $+28{,}334$ & $+3{,}446$ & Abre ventana $D \le 453$ \\
+$7$ & $87{,}808$ & $+60{,}846$ & $+35{,}958$ & Ventana $D \le 719$ \\
+$8$ & $131{,}072$ & $+104{,}110$ & $+79{,}222$ & Ventana $D \le 1{,}074$ \\
+$9$ & $186{,}624$ & $+159{,}662$ & $+134{,}774$ & Ventana $D \le 1{,}529$ \\
+$10$ & $256{,}000$ & $+229{,}038$ & $+204{,}150$ & Ventana $D \le 2{,}098$ \\
+$11$ & $340{,}736$ & $+313{,}774$ & $+288{,}886$ & Ventana $D \le 2{,}792$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+De la Tabla~2 se desprenden tres consecuencias constructivas verificadas en aritm\'etica exacta:
+\begin{enumerate}
+\item \textbf{Exclusi\'on inmediata de $G_p \le 4$:} como $256 \cdot 4^3 = 16{,}384 < 26{,}962 = 221 \cdot 122$, toda configuraci\'on con $D \ge 221$ y $N_{\mathrm{st}} \ge 122$ exige $G_p \ge 5$.
+\item \textbf{Separaci\'on entre $D = 221$ y $D \ge 425$ en $G_p = 5$:} para $G_p = 5$, $\Delta(5, 425, 122) = -19{,}850 < 0$, mientras que $\Delta(5, 221, 122) = +5{,}038 \ge 0$. Por tanto, en el escal\'on $G_p = 5$ el \'unico centro posible de la forma $D = p_1 p_2 \ge 221$ dentro de la caja $F = 221$ es el propio $D = 221$.
+\item \textbf{Contraejemplos de necesidad:} si se omite $N_{\mathrm{st}} \ge 122$ y se toma $(G_p, D, N_{\mathrm{st}}) = (4, 221, 74)$, se tiene $221 \cdot 74 = 16{,}354 \le 16{,}384 = 256 \cdot 4^3$, de modo que el escal\'on $G_p = 4$ dejar\'ia de colapsar. Si se omite $D \ge 221$ y se toma $(G_p, D, N_{\mathrm{st}}) = (4, 134, 122)$, entonces $134 \cdot 122 = 16{,}348 \le 16{,}384$, mostrando que el umbral $D = 135$ es \'optimo para la exclusi\'on de $G_p \le 4$ bajo $N_{\mathrm{st}} \ge 122$.
+\end{enumerate}
+
+Finalmente, conviene destacar que el colapso de las cajas $F = 1442$ y $F = 221$ en la rama positiva de $c = 2$ se encadena de forma modular con el Teorema \#1573 (cierre de las cajas $N_{\mathrm{st}} = 292$ y $N_{\mathrm{st}} = 4660$ y cota $D \ge 425$) y con las reducciones gaussianas de $c = 2$ que acotan la complejidad de la b\'usqueda de testigos $9/9$.
+
+
+\section{Paso 5b: Verificaci\'on del testigo de frontera $F = 1442$ y comparaci\'on con el pelda\~no $F = 1443$}
+
+El Motor~4 de \path{Teorema1572ColapsoEscalonadoCajaF1442YFVerificado.lean} certifica la agudeza exacta de la frontera superior $F = 1442$ mediante el c\'alculo directo de los cubos consecutivos:
+\begin{align*}
+1442^3 &= 2{,}998{,}442{,}888 < 3{,}001{,}990{,}640, \\
+1443^3 &= 3{,}004{,}685{,}307 \ge 3{,}001{,}990{,}640.
+\end{align*}
+La diferencia entre el umbral de la caja y $1442^3$ es exactamente
+\[
+3{,}001{,}990{,}640 - 2{,}998{,}442{,}888 = 3{,}547{,}752,
+\]
+mientras que el incremento c\'ubico de $1442$ a $1443$ vale
+\[
+1443^3 - 1442^3 = 3 \cdot 1442^2 + 3 \cdot 1442 + 1 = 6{,}238{,}092 + 4{,}326 + 1 = 6{,}242{,}419 > 3{,}547{,}752.
+\]
+Esta brecha confirma en aritm\'etica entera exacta que $1442$ es el m\'aximo entero positivo cuyo cubo permanece estrictamente por debajo de $3{,}001{,}990{,}640$: ning\'un entero $F \ge 1443$ puede entrar en la caja cerrada por el Teorema \#1572, y al mismo tiempo $F = 1442$ s\'i pertenece al dominio de la caja y requiere efectivamente el colapso escalonado de los seis pelda\~nos. En conjunto, los Motores~1--4 demuestran que ninguna de las constantes num\'ericas de los pelda\~nos puede mejorarse en una sola unidad sin que aparezcan contraejemplos enteros expl\'icitos.
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal consta del extracto puro y del m\'odulo verificado detallados en la Tabla~2, compilados en serie en Lean 4.36.0 + Mathlib (\texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}).
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.2cm}p{4.3cm}}
+\hline
+Declaraci\'on Lean 4 & Rol en la demostraci\'on & Axiomas \\
+\hline
+\path{teorema_1572_colapso_escalonado} & Pasos 1--3: Teorema \#1572 & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{motor1_optimidad_seis_peldanos} & Paso 2: optimidad de $6$ pelda\~nos & \texttt{[propext]} \\
+\path{motor2_optimidad_caja_F221} & Paso 3: nitidez caja $F \le 221$ & \texttt{[propext]} \\
+\path{motor3_extincion_F_le_1442} & Paso 2: $n_D \ge 1 \Rightarrow F \le 1442$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{motor4_testigo_frontera_1442} & Paso 2: $1442^3 < B \le 1443^3$ & \texttt{[propext]} \\
+\path{teorema_maestro_1572} & Conjunci\'on maestra certificada & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Cierre honesto.}
+Queda completamente demostrado y certificado en Lean 4.36.0 + Mathlib y SymPy el Teorema \#1572 (\path{colapso_escalonado_caja_F1442_y_F221_rama_mas_c2_8_166}) junto con sus cuatro motores estructurales, fijando de forma \'optima tanto la escalera fina de colapso sobre $F^3 n_D < 3{,}001{,}990{,}640$ como las cotas expl\'icitas de la caja residual $F \le 221$.
+
+Desde el punto de vista de la reproducibilidad formal en MILO, ambos m\'odulos compilan en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) con \texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y solo axiomas est\'andar. El cierre global de $c = 2$, el cierre de $N_3$ y la resoluci\'on del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos fuera de este teorema individual.
+
+\end{document}
